@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Your Cart</title>
+
+  <link rel="stylesheet" href="cart.css">
+
+  <style>
+    body{
+      font-family:Poppins, sans-serif;
+      background:#f4f6f8;
+      padding:20px;
+    }
+
+    h1{
+      text-align:center;
+      margin-bottom:20px;
+    }
+
+    .cart-container{
+      max-width:900px;
+      margin:auto;
+      background:#fff;
+      padding:20px;
+      border-radius:12px;
+      box-shadow:0 5px 20px rgba(0,0,0,0.1);
+    }
+
+    .cart-item{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:15px;
+      border-bottom:1px solid #eee;
+    }
+
+    .item-left h3{
+      margin:0;
+    }
+
+    .qty-box{
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+
+    .qty-box button{
+      padding:5px 10px;
+      border:none;
+      background:#ddd;
+      cursor:pointer;
+      border-radius:5px;
+      font-size:16px;
+    }
+
+    .remove-btn{
+      background:#ff4d4d;
+      color:white;
+      border:none;
+      padding:6px 10px;
+      border-radius:6px;
+      cursor:pointer;
+      margin-left:10px;
+    }
+
+    .total{
+      text-align:right;
+      font-size:22px;
+      font-weight:bold;
+      margin-top:20px;
+    }
+
+    .empty{
+      text-align:center;
+      padding:30px;
+      color:#777;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>Your Cart 🛒</h1>
+
+<div class="cart-container">
+  <div id="cart-items"></div>
+  <div class="total">Total: ₹<span id="total">0</span></div>
+</div>
+
+<script>
+ 
+
+// RENDER CART
+function renderCart(){
+
+  container.innerHTML = "";
+  let total = 0;
+
+  const keys = Object.keys(cart);
+
+  if(keys.length === 0){
+    container.innerHTML = `<div class="empty">Cart is empty</div>`;
+    totalEl.innerText = 0;
+    return;
+  }
+
+  keys.forEach(name => {
+    const item = cart[name];
+
+    const itemTotal = item.price * item.qty;
+    total += itemTotal;
+
+    container.innerHTML += `
+      <div class="cart-item">
+
+        <div class="item-left">
+          <h3>${name}</h3>
+          <small>₹${item.price} each</small>
+        </div>
+
+        <div class="qty-box">
+          <button onclick="decreaseQty('${name}')">-</button>
+          <span>${item.qty}</span>
+          <button onclick="increaseQty('${name}')">+</button>
+          
+          <span style="margin-left:10px;font-weight:bold;">
+            ₹${itemTotal}
+          </span>
+
+          <button class="remove-btn" onclick="removeItem('${name}')">
+            Remove
+          </button>
+        </div>
+
+      </div>
+    `;
+  });
+
+  totalEl.innerText = total;
+}
+
+// INCREASE QTY
+function increaseQty(name){
+  cart[name].qty += 1;
+  saveCart();
+  renderCart();
+}
+
+// DECREASE QTY
+function decreaseQty(name){
+  if(cart[name].qty > 1){
+    cart[name].qty -= 1;
+  } else {
+    delete cart[name];
+  }
+  saveCart();
+  renderCart();
+}
+
+// REMOVE ITEM
+function removeItem(name){
+  delete cart[name];
+  saveCart();
+  renderCart();
+}
+
+// INIT
+renderCart();
+
+</script>
+
+</body>
+</html>
+  </style>
+</head>
+
+<body>
+
+<h1>Your Cart 🛒</h1>
+
+<div class="cart-container">
+
+  <div id="cart-items"></div>
+
+  <div class="total-box">
+    Total: ₹<span id="total">0</span>
+  </div>
+
+</div>
+
+<script>
+  // CART FORMAT EXPECTED IN LOCALSTORAGE:
+  // {
+  //   "Tomato": { price: 50, qty: 2 },
+  //   "Milk": { price: 24, qty: 1 }
+  // }
+
+  const cart = JSON.parse(localStorage.getItem("cart")) || {};
+  const container = document.getElementById("cart-items");
+  const totalEl = document.getElementById("total");
+
+  let total = 0;
+
+  const keys = Object.keys(cart);
+
+  if(keys.length === 0){
+    container.innerHTML = "<div class='empty'>Your cart is empty</div>";
+  } else {
+
+    keys.forEach(name => {
+      const item = cart[name];
+
+      const itemTotal = item.price * item.qty;
+      total += itemTotal;
+
+      container.innerHTML += `
+        <div class="cart-item">
+          <div>
+            <h3>${name}</h3>
+            <small>₹${item.price} x ${item.qty}</small>
+          </div>
+
+          <div class="qty">
+            ₹${itemTotal}
+          </div>
+        </div>
+      `;
+    });
+
+  }
+
+  totalEl.innerText = total;
+</script>
+
+</body>
+</html>
